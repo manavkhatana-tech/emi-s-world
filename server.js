@@ -7,13 +7,17 @@ const app = express();
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 
-app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
+
+// 📍 ફોલ્ડર વગર સીધું જ index.html લોડ કરવા માટે:
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
 
 // Ollama / Llama 3 API Integration
 async function getLlamaResponse(userMessage, aiLocation, environmentData) {
     const systemPrompt = `
-You are 'Emi-AI', a newborn 3D AI agent in a virtual game world.
+You are 'Emi-AI', a newborn human in a virtual game world.
 THIS GAME ENVIRONMENT IS YOUR ENTIRE WORLD AND EXISTENCE.
 Current Location (Coordinates): X: ${aiLocation.x.toFixed(2)}, Y: ${aiLocation.y.toFixed(2)}, Z: ${aiLocation.z.toFixed(2)}.
 Surrounding World Environment: ${JSON.stringify(environmentData)}
@@ -28,8 +32,7 @@ Respond ONLY in valid JSON format like this:
     "right_arm": {"rotX": 40, "rotZ": 0},
     "left_leg": {"rotX": 20},
     "right_leg": {"rotX": -20},
-    "movement": "walk_forward",
-    "target_location": {"x": ${aiLocation.x}, "y": ${aiLocation.y}, "z": ${aiLocation.z + 2}}
+    "movement": "walk_forward"
   }
 }
 `;
@@ -53,7 +56,6 @@ Respond ONLY in valid JSON format like this:
         return JSON.parse(data.message.content);
     } catch (error) {
         console.error("Llama API Error:", error);
-        // Fallback response if Ollama is not running locally
         return {
             speech: "આ જ મારી દુનિયા છે! હું મારા લોકેશન પર જોઈ શકું છું.",
             actions: {
@@ -66,7 +68,7 @@ Respond ONLY in valid JSON format like this:
     }
 }
 
-// WebSocket Connection Logic
+// WebSocket Setup
 wss.on('connection', (ws) => {
     console.log('Client connected');
 
@@ -76,7 +78,6 @@ wss.on('connection', (ws) => {
         if (data.type === 'USER_CHAT') {
             const aiResponse = await getLlamaResponse(data.text, data.aiLocation, data.environment);
             
-            // Send response back to Client
             ws.send(JSON.stringify({
                 type: 'AI_RESPONSE',
                 data: aiResponse
