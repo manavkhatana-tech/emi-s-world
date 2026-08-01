@@ -9,7 +9,13 @@ const wss = new WebSocket.Server({ server });
 
 const PORT = process.env.PORT || 8080;
 
-app.use(express.static(path.join(__dirname, 'public')));
+// 👉 હવે ફોલ્ડર વગર મેઈન ડિરેક્ટરીમાંથી જ ડાયરેક્ટ index.html લોડ થશે!
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// બાકીની બધી static ફાઈલો પણ મેઈન ડિરેક્ટરીમાંથી જ મળશે
+app.use(express.static(__dirname));
 
 let players = {};
 
