@@ -1,7 +1,6 @@
 {
-  "name": "game-world-247-server",
+  "name": "llama-ai-3d-agent",
   "version": "1.0.0",
-  "description": "24/7 Game World Server for Web, Bot EMI, and Java App",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
